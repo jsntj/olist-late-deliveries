@@ -1,0 +1,3 @@
+dbt-core>=1.10,<2   # 1.10+ needed for the `arguments:` test syntax in models/*.yml
+dbt-duckdb>=1.9,<2
+duckdb>=1.1

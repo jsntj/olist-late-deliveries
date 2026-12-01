@@ -1,0 +1,19 @@
+name: dbt build
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Generate sample data
+        run: python scripts/make_sample_data.py --out data/sample --orders 2000
+      - name: Build models and run tests
+        run: dbt build --profiles-dir . --vars '{raw_path: data/sample}'

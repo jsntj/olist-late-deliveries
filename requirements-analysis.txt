@@ -1,0 +1,11 @@
+# Extra packages for the analysis notebook (on top of requirements.txt)
+-r requirements.txt
+pandas>=2.2
+numpy>=1.26
+scipy>=1.13
+statsmodels>=0.14
+scikit-learn>=1.5
+matplotlib>=3.9
+jupyter>=1.0
+nbconvert>=7.16
+ipykernel>=6.29

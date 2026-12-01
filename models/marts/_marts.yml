@@ -1,0 +1,115 @@
+version: 2
+
+models:
+  - name: dim_date
+    description: Calendar dimension, one row per day.
+    columns:
+      - name: date
+        data_tests: [unique, not_null]
+
+  - name: dim_customer
+    description: One row per real customer (customer_unique_id).
+    columns:
+      - name: customer_key
+        data_tests: [unique, not_null]
+      - name: lifetime_orders
+        description: Number of real sales (canceled / unavailable orders excluded).
+
+  - name: dim_product
+    columns:
+      - name: product_key
+        data_tests: [unique, not_null]
+
+  - name: dim_seller
+    columns:
+      - name: seller_key
+        data_tests: [unique, not_null]
+
+  - name: fct_orders
+    description: One row per order.
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: customer_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_customer')
+                field: customer_key
+      - name: order_date
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date
+      - name: is_valid_sale
+        description: False for canceled / unavailable orders. Sales measures filter on this.
+        data_tests: [not_null]
+      - name: review_score
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5]
+                quote: false
+
+  - name: fct_order_items
+    description: One row per order item.
+    columns:
+      - name: order_item_key
+        data_tests: [unique, not_null]
+      - name: product_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_product')
+                field: product_key
+      - name: seller_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_seller')
+                field: seller_key
+      - name: is_valid_sale
+        description: False for canceled / unavailable orders. Sales measures filter on this.
+        data_tests: [not_null]
+      - name: price
+        data_tests:
+          - non_negative
+
+  - name: fct_deliveries
+    description: >
+      One row per delivered order, for delivery-delay analysis. Columns are either known at
+      purchase (safe to use as prediction features) or outcomes (known only after delivery).
+    columns:
+      - name: order_id
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('fct_orders')
+                field: order_id
+      - name: seller_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_seller')
+                field: seller_key
+      - name: is_late
+        description: Delivered on a later day than the date promised at purchase.
+        data_tests: [not_null]
+      - name: promised_days
+        description: Days between purchase and the delivery date promised to the customer.
+        data_tests: [not_null, non_negative]
+      - name: distance_km
+        description: Seller-to-customer distance; null when a zip prefix has no coordinates.
+        data_tests: [non_negative]
+      - name: prior_seller_orders
+        description: Seller's orders already delivered when this order was placed.
+        data_tests: [not_null, non_negative]
+      - name: prior_seller_late_rate
+        description: Late share of those prior orders; null for a seller's first orders.
+      - name: days_late
+        description: Delivered date minus promised date. Positive = late, negative = early.

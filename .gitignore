@@ -1,0 +1,12 @@
+# data & build output
+data/raw/*
+data/sample/
+!data/raw/.gitkeep
+*.duckdb
+*.duckdb.wal
+target/
+dbt_packages/
+logs/
+.venv/
+__pycache__/
+.user.yml

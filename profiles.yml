@@ -1,0 +1,7 @@
+olist_dwh:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: olist_dwh.duckdb      # local warehouse file (git-ignored)
+      threads: 4

@@ -1,0 +1,17 @@
+version: 2
+
+sources:
+  - name: olist
+    description: Raw Olist e-commerce CSV files, read directly by DuckDB.
+    meta:
+      external_location: "read_csv('{{ var('raw_path') }}/{name}.csv', header = true, auto_detect = true)"
+    tables:
+      - name: olist_orders_dataset
+      - name: olist_order_items_dataset
+      - name: olist_order_payments_dataset
+      - name: olist_order_reviews_dataset
+      - name: olist_customers_dataset
+      - name: olist_sellers_dataset
+      - name: olist_products_dataset
+      - name: product_category_name_translation
+      - name: olist_geolocation_dataset
