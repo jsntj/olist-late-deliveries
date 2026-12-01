@@ -16,4 +16,6 @@ jobs:
       - name: Generate sample data
         run: python scripts/make_sample_data.py --out data/sample --orders 2000
       - name: Build models and run tests
-        run: dbt build --profiles-dir . --vars '{raw_path: data/sample}'
+        # block scalar: the ": " inside the vars would otherwise break the YAML
+        run: |
+          dbt build --profiles-dir . --vars '{raw_path: data/sample}'
